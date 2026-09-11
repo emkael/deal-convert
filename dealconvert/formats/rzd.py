@@ -61,7 +61,6 @@ class RZDFormat(BinaryFormat):
                 byte *= 4
                 byte += values[4*i+j]
             value.append(byte)
-        print(value)
         return value
 
     def output_content(self, out_file, dealset):
