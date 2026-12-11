@@ -2,12 +2,32 @@ from base64 import b64encode
 from BaseHTTPServer import HTTPServer, BaseHTTPRequestHandler
 from io import BytesIO
 from urlparse import urlparse, parse_qsl
-import json, os, warnings
+import copy, json, logging, os
 
 from dealconvert import DealConverter
 
 
+class WarningHandler(logging.Handler):
+    def __init__(self, *args, **kwargs):
+        logging.Handler.__init__(self, *args, **kwargs)
+        self.warnings = []
+
+    def emit(self, record):
+        if record.levelno == logging.WARNING:
+            self.warnings.append(record.message)
+
+    def clear(self):
+        self.warnings = []
+
+
 class DealConvertRequestHandler(BaseHTTPRequestHandler):
+
+    def __init__(self, *args, **kwargs):
+        logging.basicConfig()
+        self.warning_handler = WarningHandler(level=logging.WARNING)
+        logging.getLogger().addHandler(self.warning_handler)
+        BaseHTTPRequestHandler.__init__(self, *args, **kwargs)
+
     def parse_path(self):
         urlparts = urlparse(self.path)
         path = urlparts.path.strip('/').split('/')
@@ -67,12 +87,6 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
 
         # do the actual conversion
         try:
-            # catch converter warnings
-            warning_msgs = []
-            def _handle_warning(warn, *args, **kwargs):
-                warning_msgs.append(warn.message)
-            warnings.showwarning = _handle_warning
-
             # parse input
             parsed_input = input_converter.parse_content(
                 BytesIO(input_content))
@@ -80,28 +94,32 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
             response = {}
 
             # append input warnings, if any, to the response
-            if warning_msgs:
-                response['_warnings'] = warning_msgs
+            if self.warning_handler.warnings:
+                response['_warnings'] = copy.copy(self.warning_handler.warnings)
+            self.warning_handler.clear()
 
             # generate output formats
             for idx, format_converter in enumerate(output_converters):
                 try:
-                    warning_msgs = []
                     res_buffer = BytesIO()
                     format_converter.analyze = params.get('analyze', False)
                     format_converter.output_content(res_buffer, parsed_input)
                     response[output_formats[idx]] = {
                         'content': b64encode(res_buffer.getvalue())
                     }
-                    if warning_msgs:
-                        response[output_formats[idx]]['warnings'] = warning_msgs
+                    if self.warning_handler.warnings:
+                        response[output_formats[idx]]['warnings'] = copy.copy(
+                            self.warning_handler.warnings)
+                    self.warning_handler.clear()
                 except Exception as ex:
+                    logging.error(str(ex))
                     response[output_formats[idx]] = {
                         'error': str(ex)
                     }
 
             return self._output(200, json.dumps(response), headers={'Content-Type': 'application/json'})
         except RuntimeError as ex:
+            logging.error(str(ex))
             return self._output(400, str(ex))
 
 
