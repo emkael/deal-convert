@@ -1,0 +1,110 @@
+from base64 import b64encode
+from BaseHTTPServer import HTTPServer, BaseHTTPRequestHandler
+from io import BytesIO
+from urlparse import urlparse, parse_qsl
+import json, os, warnings
+
+from dealconvert import DealConverter
+
+
+class DealConvertRequestHandler(BaseHTTPRequestHandler):
+    def parse_path(self):
+        urlparts = urlparse(self.path)
+        path = urlparts.path.strip('/').split('/')
+        if len(path) != 2:
+            raise ValueError
+        path[1] = path[1].split(',')
+        params = dict(parse_qsl(urlparts.query))
+        return tuple(path) + (params,)
+
+    def fetch_input_file(self):
+        length = int(self.headers.get('Content-Length', 0))
+        if length:
+            return self.rfile.read(length)
+        return None
+
+    def _output(self, http_code, message=None, headers={}):
+        self.send_response(http_code)
+        for header, value in headers.iteritems():
+            self.send_header(header, value)
+        self.end_headers()
+        if message:
+            self.wfile.write(message)
+        self.wfile.write('\n')
+        self.wfile.close()
+
+    def do_POST(self):
+        # parse request URL
+        try:
+            input_format, output_formats, params = self.parse_path()
+        except ValueError:
+            return self._output(404)
+
+        # retrieve input file from request body
+        input_content = self.fetch_input_file()
+        if not input_content:
+            return self._output(411)
+
+        # set up input and output converters
+        converter = DealConverter(
+            jfr_only=bool(int(params.get('jfr', 0))),
+            columns=params.get('columns', None),
+            orientation=params.get('orientation', None)
+        )
+        try:
+            input_converter = converter.detect_format('.%s' % (input_format))
+        except RuntimeError:
+            return self._output(
+                400, 'Invalid input format: %s\n' % (input_format))
+        output_converters = []
+        for out in output_formats:
+            try:
+                output_converters.append(
+                    converter.detect_format('.%s' % (out)))
+            except RuntimeError:
+                return self._output(
+                    400, 'Invalid output format: %s\n' % (out))
+
+        # do the actual conversion
+        try:
+            # catch converter warnings
+            warning_msgs = []
+            def _handle_warning(warn, *args, **kwargs):
+                warning_msgs.append(warn.message)
+            warnings.showwarning = _handle_warning
+
+            # parse input
+            parsed_input = input_converter.parse_content(
+                BytesIO(input_content))
+
+            response = {}
+
+            # append input warnings, if any, to the response
+            if warning_msgs:
+                response['_warnings'] = warning_msgs
+
+            # generate output formats
+            for idx, format_converter in enumerate(output_converters):
+                try:
+                    warning_msgs = []
+                    res_buffer = BytesIO()
+                    format_converter.analyze = True
+                    format_converter.output_content(res_buffer, parsed_input)
+                    response[output_formats[idx]] = {
+                        'content': b64encode(res_buffer.getvalue())
+                    }
+                    if warning_msgs:
+                        response[output_formats[idx]]['warnings'] = warning_msgs
+                except Exception as ex:
+                    response[output_formats[idx]] = {
+                        'error': str(ex)
+                    }
+
+            return self._output(200, json.dumps(response), headers={'Content-Type': 'application/json'})
+        except RuntimeError as ex:
+            return self._output(400, str(ex))
+
+
+if __name__ == '__main__':
+    httpd = HTTPServer(('', int(os.getenv('DEALCONVERT_API_PORT', 80))), DealConvertRequestHandler)
+    httpd.serve_forever()
