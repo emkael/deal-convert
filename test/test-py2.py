@@ -12,9 +12,9 @@ test_data = [(d[0], d[1], d[1] == 'test-jfr.pbn') for d in itertools.product(for
 
 @pytest.mark.parametrize("input_file, output_file, jfr_only", test_data)
 def test_conversion(input_file, output_file, jfr_only):
-    input_path = os.path.join(os.path.dirname(__file__), 'test', input_file)
-    output_path = os.path.join(os.path.dirname(__file__), 'test', 'tmp', output_file)
-    ref_path = os.path.join(os.path.dirname(__file__), 'test', output_file)
+    input_path = os.path.join(os.path.dirname(__file__), 'data', input_file)
+    output_path = os.path.join(os.path.dirname(__file__), 'tmp', output_file)
+    ref_path = os.path.join(os.path.dirname(__file__), 'data', output_file)
     if os.path.exists(output_path):
         os.remove(output_path)
     converter = DealConverter(
