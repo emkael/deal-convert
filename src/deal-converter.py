@@ -11,6 +11,7 @@ parser = argparse.ArgumentParser(
     'To display deals on STDOUT, provide "-" as an output file name.\n' + \
     'To print deals to HTML file, use *.html output file.\n' + \
     'To print deals to PDF file, use *.pdf output file.\n' + \
+    'To get a dump of internal representation of the dealset, use *.raw output file.\n' + \
     'TXT format is a text file containing BBO HandViewer URLs, one board/URL per line.\n\n' + \
     'PDF output requires wkhtmltopdf in a patched-qt version.')
 parser.add_argument('--jfr', action='store_true',
