@@ -88,7 +88,7 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
                 try:
                     warning_msgs = []
                     res_buffer = BytesIO()
-                    format_converter.analyze = True
+                    format_converter.analyze = params.get('analyze', False)
                     format_converter.output_content(res_buffer, parsed_input)
                     response[output_formats[idx]] = {
                         'content': b64encode(res_buffer.getvalue())
