@@ -20,7 +20,11 @@ def test_api(input_file, output_file, jfr_only):
     ref_path = os.path.join(os.path.dirname(__file__), 'data', output_file)
     if os.path.exists(output_path):
         os.remove(output_path)
-    params = {} if not jfr_only else {'jfr': 1}
+    params = {
+        'analyze': 1
+    }
+    if jfr_only:
+        params['jfr'] = 1
     with open(input_path, 'rb') as input_file:
         r = requests.post(
             API_URL.strip('/') + '/%s/%s' % (input_format, output_format),
