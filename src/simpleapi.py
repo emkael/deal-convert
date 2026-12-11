@@ -68,7 +68,7 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
         # set up input and output converters
         converter = DealConverter(
             jfr_only=bool(int(params.get('jfr', 0))),
-            columns=params.get('columns', None),
+            columns=int(params.get('columns', 6)),
             orientation=params.get('orientation', None)
         )
         try:
