@@ -1,5 +1,5 @@
 from __future__ import print_function
-import argparse, os, sys, warnings
+import argparse, logging, os, sys
 
 from dealconvert import DealConverter
 
@@ -28,9 +28,7 @@ parser.add_argument('output', metavar='OUTPUT_FILE', nargs='*',
 
 arguments = parser.parse_args()
 
-def _warning(msg, *args, **kwargs):
-    print('WARNING: %s' % (msg), file=sys.stderr)
-warnings.showwarning = _warning
+logging.basicConfig(level=logging.WARNING, stream=sys.stderr, format="%(levelname)s: %(message)s")
 
 try:
     converter = DealConverter(

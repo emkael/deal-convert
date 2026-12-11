@@ -1,4 +1,4 @@
-import warnings
+import logging
 
 from . import DealFormat
 from .bri import BRIFormat
@@ -20,7 +20,7 @@ class DUPFormat(DealFormat):
             boards.append(content.read(156))
             if len(boards[-1]) < 156:
                 if len(boards[-1]) > 0:
-                    warnings.warn('truncated .dup content: %s' % (boards[-1]))
+                    logging.warning('truncated .dup content: %s' % (boards[-1]))
                 boards = boards[0:-1]
                 break
         boards = [(board[0:78], board[78:146], board[146:]) for board in boards]
@@ -30,7 +30,7 @@ class DUPFormat(DealFormat):
         board_count = int(boards[0][2][7:9].strip())
         board_numbers = list(range(start_board, start_board+board_count))
         if boards[0][2][1].upper() != 'N':
-            warnings.warn(
+            logging.warning(
                 '.dup file header has "reverse" flag set, ' +
                 'nobody knows what to do with it, so it\'s time to panic')
         dealset = []

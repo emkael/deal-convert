@@ -1,6 +1,5 @@
 from collections import OrderedDict
 import sys
-import warnings
 
 import chardet
 

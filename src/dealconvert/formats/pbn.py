@@ -1,4 +1,4 @@
-import re, sys, warnings
+import logging, re, sys
 
 from bcdd.PBNBoard import PBNBoard
 from bcdd.DDTable import DDTable
@@ -154,6 +154,6 @@ class PBNFormat(DealFormat):
                     dd_board.save_par_contract(dd_contract, jfr_only=self.options.get('jfr_only', False))
                     lines = [field.raw_field for field in dd_board.fields]
                 except Exception as e:
-                    warnings.warn('unable to determine double-dummy data: %s' % e)
+                    logging.warning('unable to determine double-dummy data: %s' % e)
             for line in lines + ['']:
                 out_file.write((line + '\r\n'))

@@ -1,5 +1,4 @@
 import tempfile
-import warnings
 
 import pdfkit
 

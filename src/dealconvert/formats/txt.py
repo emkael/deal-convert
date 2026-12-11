@@ -1,7 +1,7 @@
 from collections import OrderedDict
 from urlparse import urlparse, parse_qsl
 from urllib import urlencode
-import re, warnings
+import logging, re
 
 from . import DealFormat
 from .. import dto
@@ -58,18 +58,18 @@ class TXTFormat(DealFormat):
                     try:
                         deal.number = int(params['b'])
                     except:
-                        warnings.warn(
+                        logging.warning(
                             'URL %s contains no deal number. ALL deals will be auto-number, maintaining their vulnerability if defined' % (line)
                         )
                         renumber_deals = True
                 else:
-                    warnings.warn(
+                    logging.warning(
                         'URL %s contains no deal number. ALL deals will be auto-number, maintaining their vulnerability if defined' % (line)
                     )
                     renumber_deals = True
                 if deal.number:
                     if deal.number in deal_numbers:
-                        warnings.warn(
+                        logging.warning(
                             'Duplicate deal number %d. ALL deals will be auto-number, maintaining their vulnerability if defined' % (deal.number)
                         )
                         renumber_deals = True

@@ -1,4 +1,4 @@
-import warnings
+import logging
 
 from . import DealFormat
 from .. import dto
@@ -11,14 +11,14 @@ class BERFormat(DealFormat):
         return '.ber'
 
     def parse_content(self, content):
-        warnings.warn(self.number_warning)
+        logging.warning(self.number_warning)
         dealset = []
         number = 1
         while True:
             deal_str = content.read(52).strip()
             if len(deal_str) > 0:
                 if len(deal_str) < 52:
-                    warnings.warn('truncated .ber input: %s' % (deal_str))
+                    logging.warning('truncated .ber input: %s' % (deal_str))
                     break
                 deal = dto.Deal()
                 deal.number = number
@@ -40,7 +40,7 @@ class BERFormat(DealFormat):
 
 
     def output_content(self, out_file, dealset):
-        warnings.warn(self.number_warning)
+        logging.warning(self.number_warning)
         for board in dealset:
             deal_str = [' '] * 52
             for i, hand in enumerate(board.hands):
@@ -52,6 +52,6 @@ class BERFormat(DealFormat):
                             raise RuntimeError(
                                 'invalid card character: %s in board %d' % (card, board.number))
             if ' ' in deal_str:
-                warnings.warn('not all cards present in board %d' % (
+                logging.warning('not all cards present in board %d' % (
                     board.number))
             out_file.write(''.join(deal_str))

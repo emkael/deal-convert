@@ -1,4 +1,4 @@
-import warnings
+import logging
 
 from . import BinaryFormat
 from .rzd import RZDFormat
@@ -18,7 +18,7 @@ class CDSFormat(BinaryFormat):
             data = content.read(14)
             if len(data) < 14:
                 if len(data) != 0:
-                    warnings.warn('.cds data truncated: %s' % (data))
+                    logging.warning('.cds data truncated: %s' % (data))
                 break
             deal = dto.Deal()
             deal.number = self.parse_byte(data[0])

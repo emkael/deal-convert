@@ -1,4 +1,4 @@
-import warnings
+import logging
 
 from . import DealFormat
 from .. import dto
@@ -23,14 +23,14 @@ class DGEFormat(DealFormat):
         return '.dge'
 
     def parse_content(self, content):
-        warnings.warn(self.number_warning)
+        logging.warning(self.number_warning)
         dealset = []
         number = 1
         while True:
             deal_str = content.read(128).strip()
             if len(deal_str) > 0:
                 if len(deal_str) < 68:
-                    warnings.warn('truncated .dge input: %s' % (deal_str))
+                    logging.warning('truncated .dge input: %s' % (deal_str))
                     break
                 else:
                     deal = dto.Deal()
@@ -64,7 +64,7 @@ class DGEFormat(DealFormat):
         return deal.hands
 
     def output_content(self, out_file, dealset):
-        warnings.warn(self.number_warning)
+        logging.warning(self.number_warning)
         for deal in dealset:
             deal_str = self.single_deal_output(deal)
             deal_str += chr(0) * 60

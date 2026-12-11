@@ -1,4 +1,4 @@
-import warnings
+import logging
 
 from . import DealFormat
 from .. import dto
@@ -11,7 +11,7 @@ class BRIFormat(DealFormat):
         return '.bri'
 
     def parse_content(self, content):
-        warnings.warn(self.number_warning)
+        logging.warning(self.number_warning)
         dealset = []
         number = 1
         while True:
@@ -51,7 +51,7 @@ class BRIFormat(DealFormat):
         return deal_obj.hands
 
     def output_content(self, out_file, dealset):
-        warnings.warn(self.number_warning)
+        logging.warning(self.number_warning)
         for deal in dealset:
             deal_str = self.single_deal_output(deal)
             deal_str += ' ' * 32

@@ -1,4 +1,4 @@
-import warnings
+import logging
 
 from . import DealFormat
 from .. import dto
@@ -14,10 +14,10 @@ class BHGFormat(DealFormat):
         for board_no, line in enumerate(board_lines):
             if board_no > 0:
                 if len(line) != 52:
-                    warnings.warn(
+                    logging.warning(
                         'malformed .bhg line #%d: %s' % (board_no, line))
                 elif not line.isalpha():
-                    warnings.warn(
+                    logging.warning(
                         'invalid characters in .bhg line #%d: %s' % (
                             board_no, line))
                 else:

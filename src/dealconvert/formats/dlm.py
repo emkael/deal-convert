@@ -1,4 +1,4 @@
-import warnings
+import logging
 
 from . import DealFormat
 from .. import dto
@@ -18,7 +18,7 @@ class DLMFormat(DealFormat):
             try:
                 fields[line.split('=')[0]] = line.split('=')[1]
             except IndexError:
-                warnings.warn('unable to parse .dlm line: %s' % (line))
+                logging.warning('unable to parse .dlm line: %s' % (line))
         try:
             boards = list(range(int(fields['From board']), int(fields['To board'])+1))
         except (ValueError, IndexError):
@@ -27,7 +27,7 @@ class DLMFormat(DealFormat):
         if fields['Status'] == 'Show':
             checksum ^= 1
         if checksum != int(fields['Checksum']):
-            warnings.warn(
+            logging.warning(
                 '.dlm checksum does not match: %d/%s' % (
                     checksum, fields['Checksum']))
         dealset = []
@@ -35,7 +35,7 @@ class DLMFormat(DealFormat):
             try:
                 board_str = fields['Board %02d' % (board)]
             except IndexError:
-                warnings.warn('board %d not found in .dlm' % (board))
+                logging.warning('board %d not found in .dlm' % (board))
                 continue
             try:
                 checksum = board
@@ -47,7 +47,7 @@ class DLMFormat(DealFormat):
                     values.append(value // 4)
                     values.append(value % 4)
                 if checksum != str_checksum:
-                    warnings.warn(
+                    logging.warning(
                         '.dlm board checksum mismatch: %s (%d)' % (
                             board_str, checksum))
                 deal = dto.Deal()
@@ -60,7 +60,7 @@ class DLMFormat(DealFormat):
                             self.cards[card])
                 dealset.append(deal)
             except:
-                warnings.warn('malformed .dlm data: %s' % (board_str))
+                logging.warning('malformed .dlm data: %s' % (board_str))
         return dealset
 
     def output_content(self, out_file, dealset):

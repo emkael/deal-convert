@@ -1,4 +1,4 @@
-import warnings
+import logging
 
 from . import BinaryFormat
 from .. import dto
@@ -20,7 +20,7 @@ class RZDFormat(BinaryFormat):
         return deal.hands
 
     def parse_content(self, content):
-        warnings.warn(self.number_warning)
+        logging.warning(self.number_warning)
         dealset = []
         header = None
         number = 1
@@ -28,7 +28,7 @@ class RZDFormat(BinaryFormat):
             data = content.read(13)
             if len(data) < 13:
                 if len(data) != 0:
-                    warnings.warn('.rzd data truncated: %s' % (data))
+                    logging.warning('.rzd data truncated: %s' % (data))
                 break
             if header is None:
                 header = data
@@ -64,7 +64,7 @@ class RZDFormat(BinaryFormat):
         return value
 
     def output_content(self, out_file, dealset):
-        warnings.warn(self.number_warning)
+        logging.warning(self.number_warning)
         board_count = len(dealset)
         out_file.write(bytearray([board_count%256]))
         out_file.write(bytearray([board_count//256]))
