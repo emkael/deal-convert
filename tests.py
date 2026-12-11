@@ -1,4 +1,4 @@
-import filecmp, itertools, os, sys, tempfile
+import filecmp, itertools, os
 
 from dealconvert import DealConverter
 
