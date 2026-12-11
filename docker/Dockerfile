@@ -1,4 +1,4 @@
-FROM python:slim-bullseye as python
+FROM python:slim-bullseye AS python
 
 RUN sed -i 's/deb\.debian\.org/archive\.debian\.org/g' /etc/apt/sources.list
 RUN cat /etc/apt/sources.list
