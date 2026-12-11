@@ -1,0 +1,9 @@
+services:
+    deal-convert:
+        image: deal-convert:latest
+        build:
+            context: ..
+            dockerfile: docker/Dockerfile
+        ports:
+            - "8044:80"
+        restart: unless-stopped
