@@ -1,6 +1,6 @@
-usage: deal-converter.py [-h] [--jfr] [--columns COLUMNS]
-                         [--orientation {Landscape,Portrait}]
-                         INPUT_FILE [OUTPUT_FILE [OUTPUT_FILE ...]]
+usage: python2 deal-converter.py [-h] [--jfr] [--columns COLUMNS]
+                                 [--orientation {Landscape,Portrait}]
+                                 INPUT_FILE [OUTPUT_FILE [OUTPUT_FILE ...]]
 
 Universal converter for bridge deal formats
 
@@ -15,10 +15,19 @@ optional arguments:
   --orientation {Landscape,Portrait}
                         For PDF files, page orientation
 
-Supported formats: BER BHG BRI CDS CSV DGE DLM DUP LIN PBN RZD.
+Supported formats: BER BHG BRI CDS CSV DGE DLM DUP LIN PBN RZD TXT.
 Formats are auto-detected based on file extension.
 To display deals on STDOUT, provide "-" as an output file name.
 To print deals to HTML file, use *.html output file.
 To print deals to PDF file, use *.pdf output file.
+To get a dump of internal representation of the dealset, use *.raw output file.
+TXT format is a text file containing BBO HandViewer URLs, one board/URL per line.
 
 PDF output requires wkhtmltopdf in a patched-qt version.
+
+---
+
+If you don't want to deal with python2, there's an option to run it in a Docker
+container, with basic HTTP API exposed.
+
+For details, see: README-API.md
