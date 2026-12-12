@@ -70,6 +70,7 @@ $(document).ready(function() {
                                 if (data.error) {
                                     inputHeader.addClass('bg-danger');
                                     groupBody.append(errorTemplate.clone().contents().unwrap().text(data.error));
+                                    outputGroup.find('.file-boards-panel').remove();
                                 } else {
                                     inputHeader.addClass('bg-success');
                                     if (data.warnings.length) {
