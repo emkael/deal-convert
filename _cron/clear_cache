@@ -1,1 +1,1 @@
-* * * * * find $SITEPATH/http/api/cache -type f -mmin +15 -not -name .gitignore -delete
+* * * * * find $SITEPATH/http/api/cache -type f -mmin +15 -not -name .gitignore -not -name .htaccess -delete
