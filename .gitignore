@@ -1,3 +1,5 @@
 *.pyc
 .envrc
 .direnv
+http/api/cache/*
+!http/api/cache/.htaccess
