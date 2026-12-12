@@ -65,12 +65,26 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
         if not input_content:
             return self._output(411)
 
+        # parse URL query params
+        converter_params = {
+            'orientation': params.get('orientation', None),
+            'columns': 6,
+            'jfr_only': True
+        }
+        try:
+            converter_params['jfr_only'] = bool(int(params.get('jfr', 0)))
+        except ValueError:
+            # treat all non-numeric values as True
+            converter_params['jfr_only'] = True
+        try:
+            converter_params['columns'] = int(params.get('columns', 6))
+        except ValueError:
+            # ignore non-numeric values, leave the default
+            pass
+        converter_params['orientation'] = params.get('orientation', 'Landscape')
+
         # set up input and output converters
-        converter = DealConverter(
-            jfr_only=bool(int(params.get('jfr', 0))),
-            columns=int(params.get('columns', 6)),
-            orientation=params.get('orientation', None)
-        )
+        converter = DealConverter(**converter_params)
         try:
             input_converter = converter.detect_format('.%s' % (input_format))
         except RuntimeError:
@@ -102,7 +116,11 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
             for idx, format_converter in enumerate(output_converters):
                 try:
                     res_buffer = BytesIO()
-                    format_converter.analyze = params.get('analyze', False)
+                    try:
+                        format_converter.analyze = bool(int(params.get('analyze', 0)))
+                    except ValueError:
+                        # treat all non-numeric values as true
+                        format_converter.analyze = True
                     format_converter.output_content(res_buffer, parsed_input)
                     response[output_formats[idx]] = {
                         'content': b64encode(res_buffer.getvalue())

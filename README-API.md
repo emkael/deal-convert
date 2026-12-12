@@ -10,8 +10,8 @@ where `[input_format]` and `[output_format_X]` are lowercase file extensions of 
 
 You can also provide the following URL query parameters:
 
- * `jfr` - if set to non-false value, it's equivalent to the `--jfr-only` command line option
- * `analyze` - if set to non-false value, switches on double-dummy analysis
+ * `jfr` - if set to non-zero value, it's equivalent to the `--jfr-only` command line option
+ * `analyze` - if set to non-zero value, switches on double-dummy analysis
  * `columns` and `orientation` for PDF rpintout settings, accordingly to the command line parameters
 
 The input file should be sent as the POST request body, in all its binary glory.
@@ -27,7 +27,7 @@ Examples:
 
 `curl -X POST --data-binary '@boards.rzd' http://localhost:8044/rzd/pbn/?jfr=1` converts KOPS boards file to PBN without long analysis fields (JFR-only fields)
 
-`curl -X POST --data-binary '@boards.pbn' http://localhost:8044/pbn/html,pdf/?analyze=1&orientation=Landscape&columns=6` prints HTML and PDF tables of a PBN file
+`curl -X POST --data-binary '@boards.pbn' 'http://localhost:8044/pbn/html,pdf/?analyze=1&orientation=Landscape&columns=6'` prints HTML and PDF tables of a PBN file
 
 ---
 
