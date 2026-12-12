@@ -32,10 +32,7 @@ function _print_response($obj) {
 
 function _detect_format($filename) {
     $parts = explode('.', $filename);
-    if (count($parts)) {
-        return $parts[count($parts)-1];
-    }
-    return '';
+    return array_last($parts);
 }
 
 function _get_output_name($input_name, $output_format) {
