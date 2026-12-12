@@ -4,10 +4,8 @@ name: Build and Push Docker Image
 
 on:
   push:
-    branches:
-      - "master"
     tags: 
-      - "*"
+      - v*
 
 permissions:
   contents: read
