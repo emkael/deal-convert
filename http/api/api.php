@@ -60,7 +60,12 @@ function _api_request($input_format, $output_formats, $content, $params=NULL) {
             CURLOPT_POSTFIELDS => $content
         ]
     );
-    return json_decode(curl_exec($api));
+    $resp = curl_exec($api);
+    $info = curl_getinfo($api);
+    if ($info && $info['http_code'] !== 200) {
+        throw new Exception($resp);
+    }
+    return json_decode($resp);
 }
 
 function handle_upload() {
@@ -96,7 +101,9 @@ function handle_upload() {
 
         $raw_data = _api_request($input_format, ['raw'], $content);
         if (!$raw_data || !isset($raw_data->raw->content)) {
-            throw new Exception('Cannot parse input file');
+            throw new Exception(
+                'Cannot parse input file' .
+                (isset($raw_data->error) ? ': ' . $raw_data->error : ''));
         }
         $dealset = json_decode(base64_decode($raw_data->raw->content));
         if (!$dealset) {

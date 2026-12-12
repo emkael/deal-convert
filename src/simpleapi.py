@@ -32,6 +32,7 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
         urlparts = urlparse(self.path)
         path = urlparts.path.strip('/').split('/')
         if len(path) != 2:
+            logging.error('Invalid URL: %' %(self.path))
             raise ValueError
         path[1] = path[1].split(',')
         params = dict(parse_qsl(urlparts.query))
@@ -45,6 +46,8 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
 
     def _output(self, http_code, message=None, headers={}):
         self.send_response(http_code)
+        if http_code != 200 and message:
+            logging.error(message)
         for header, value in headers.iteritems():
             self.send_header(header, value)
         self.end_headers()
@@ -63,6 +66,7 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
         # retrieve input file from request body
         input_content = self.fetch_input_file()
         if not input_content:
+            logging.error('Empty POST content')
             return self._output(411)
 
         # parse URL query params
@@ -88,16 +92,14 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
         try:
             input_converter = converter.detect_format('.%s' % (input_format))
         except RuntimeError:
-            return self._output(
-                400, 'Invalid input format: %s\n' % (input_format))
+            return self._output(400, 'Invalid input format: %s\n' % (input_format))
         output_converters = []
         for out in output_formats:
             try:
                 output_converters.append(
                     converter.detect_format('.%s' % (out)))
             except RuntimeError:
-                return self._output(
-                    400, 'Invalid output format: %s\n' % (out))
+                return self._output(400, 'Invalid output format: %s\n' % (out))
 
         # do the actual conversion
         try:
@@ -137,7 +139,6 @@ class DealConvertRequestHandler(BaseHTTPRequestHandler):
 
             return self._output(200, json.dumps(response), headers={'Content-Type': 'application/json'})
         except RuntimeError as ex:
-            logging.error(str(ex))
             return self._output(400, str(ex))
 
 
